@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Havan Quotation Studio</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="control-panel">
+        <div class="panel-section brand-block">
+          <img src="./Logo-Havan.png" alt="Havan logo" class="brand-logo" />
+          <div>
+            <p class="eyebrow">Quotation Workspace</p>
+            <h1>Havan QuoteFlow</h1>
+            <p class="muted">
+              Nhập tay, nhận dữ liệu từ n8n, lưu khách hàng và tạo link gửi
+              khách ngay trên một màn hình.
+            </p>
+          </div>
+        </div>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <h2>Quyền nhập thủ công</h2>
+            <span class="badge">Whitelist</span>
+          </div>
+          <p class="muted">
+            Chỉ số điện thoại trong danh sách cho phép mới bật được form nhập
+            thủ công.
+          </p>
+          <label>
+            Số điện thoại nhân sự
+            <input
+              id="staffPhone"
+              type="tel"
+              placeholder="Ví dụ: 0902519826"
+              autocomplete="tel"
+            />
+          </label>
+          <div class="inline-actions">
+            <button id="unlockManualBtn" class="primary-btn">Mở quyền nhập</button>
+            <button id="lockManualBtn" class="ghost-btn" type="button">
+              Khoá lại
+            </button>
+          </div>
+          <p id="accessStatus" class="status-text">Chưa xác thực.</p>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <h2>Dữ liệu từ n8n</h2>
+            <span class="badge accent">JSON</span>
+          </div>
+          <p class="muted">
+            Dán payload JSON từ n8n. App sẽ map tự động vào báo giá.
+          </p>
+          <label>
+            Payload
+            <textarea
+              id="n8nPayload"
+              rows="9"
+              placeholder='{"customer":{"name":"Công ty ABC"},"items":[{"description":"Thiết kế key visual","qty":1,"price":8000000}]}'
+            ></textarea>
+          </label>
+          <div class="inline-actions">
+            <button id="applyPayloadBtn" class="primary-btn">Nạp dữ liệu</button>
+            <button id="samplePayloadBtn" class="ghost-btn" type="button">
+              Mẫu demo
+            </button>
+          </div>
+          <p class="helper-text">Hỗ trợ các field: `customer`, `items`, `invoice`, `summary`.</p>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <h2>Khách hàng đã lưu</h2>
+            <span class="badge">Local</span>
+          </div>
+          <label>
+            Chọn khách hàng
+            <select id="customerLibrary">
+              <option value="">Chưa có dữ liệu lưu</option>
+            </select>
+          </label>
+          <div class="inline-actions">
+            <button id="saveCustomerBtn" class="primary-btn">Lưu khách</button>
+            <button id="loadCustomerBtn" class="ghost-btn" type="button">
+              Nạp khách
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <h2>Chia sẻ & xuất file</h2>
+            <span class="badge accent">PDF</span>
+          </div>
+          <div class="inline-actions">
+            <button id="generateLinkBtn" class="primary-btn">
+              Tạo link gửi khách
+            </button>
+            <button id="printPdfBtn" class="ghost-btn" type="button">
+              Xuất PDF
+            </button>
+          </div>
+          <label>
+            Link chia sẻ
+            <textarea
+              id="shareLink"
+              rows="4"
+              readonly
+              placeholder="Link chia sẻ sẽ xuất hiện ở đây"
+            ></textarea>
+          </label>
+          <button id="copyLinkBtn" class="secondary-btn" type="button">
+            Copy link
+          </button>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <div class="workspace-bar">
+          <div>
+            <p class="eyebrow">A4 Preview</p>
+            <h2>Báo giá / Quotation</h2>
+          </div>
+          <p id="saveStatus" class="status-pill">Tự động lưu đang bật</p>
+        </div>
+
+        <section class="paper" id="paper">
+          <div class="paper-topline"></div>
+
+          <header class="invoice-header">
+            <div class="invoice-brand">
+              <img src="./Logo-Havan.png" alt="Havan logo" class="invoice-logo" />
+            </div>
+            <div class="brand-title-stack">
+              <p class="brand-word">BẢN BÁO GIÁ</p>
+              <p class="brand-subtitle">HAVAN - MEDIA &amp; COMMUNICATION</p>
+            </div>
+          </header>
+
+          <section class="invoice-meta">
+            <article class="meta-card emphasis">
+              <span>Quotation To</span>
+              <input id="customerName" data-field="customer.name" type="text" placeholder="Tên khách hàng / công ty" />
+            </article>
+            <article class="meta-card">
+              <span>Quotation No</span>
+              <input id="quoteNumber" data-field="invoice.number" type="text" placeholder="HAVAN-QT-001" />
+            </article>
+            <article class="meta-card">
+              <span>Quotation Date</span>
+              <input id="quoteDate" data-field="invoice.date" type="date" />
+            </article>
+            <article class="meta-card emphasis">
+              <span>Total Due</span>
+              <strong id="grandTotalText">0 ₫</strong>
+            </article>
+          </section>
+
+          <section class="customer-grid">
+            <label>
+              Email khách hàng
+              <input id="customerEmail" data-field="customer.email" type="email" placeholder="client@company.com" />
+            </label>
+            <label>
+              Điện thoại khách hàng
+              <input id="customerPhone" data-field="customer.phone" type="tel" placeholder="090xxxxxxx" />
+            </label>
+            <label class="full-span">
+              Địa chỉ
+              <input id="customerAddress" data-field="customer.address" type="text" placeholder="Địa chỉ xuất báo giá" />
+            </label>
+          </section>
+
+          <section class="items-section">
+            <div class="table-head">
+              <span>No</span>
+              <span>Mô tả hạng mục</span>
+              <span>SL</span>
+              <span>Đơn giá</span>
+              <span>Thành tiền</span>
+            </div>
+            <div id="itemsContainer" class="items-container"></div>
+            <button id="addItemBtn" class="secondary-btn no-print" type="button">
+              + Thêm hạng mục
+            </button>
+          </section>
+
+          <section class="note-and-summary">
+            <div class="payment-block">
+              <h4>Payment Method :</h4>
+              <label>
+                Notes
+                <textarea id="paymentNotes" data-field="payment.notes" rows="3" placeholder="Điều khoản thanh toán, thời hạn hiệu lực, ghi chú triển khai..."></textarea>
+              </label>
+              <div class="payment-bank">
+                <div>
+                  <span>Card Payment</span>
+                  <strong>Visa / Master Card</strong>
+                </div>
+                <div>
+                  <span>Paypal</span>
+                  <strong>havanmedia.vn@gmail.com</strong>
+                </div>
+                <div>
+                  <span>Account ID</span>
+                  <strong>MB 6229 299 999</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="summary-block">
+              <div class="summary-row">
+                <span>Sub-Total :</span>
+                <div class="summary-input-group subtotal-group">
+                  <input id="subTotal" data-field="summary.subtotal" type="number" min="0" step="1000" readonly />
+                </div>
+              </div>
+              <div class="summary-row">
+                <span>Tax (%) :</span>
+                <div class="summary-input-group">
+                  <input id="taxRate" data-field="summary.taxRate" type="number" min="0" step="1" value="0" />
+                  <strong id="taxAmountText">0 ₫</strong>
+                </div>
+              </div>
+              <div class="summary-row total-row">
+                <span>Total :</span>
+                <div class="summary-input-group">
+                  <input id="discount" data-field="summary.discount" type="number" min="0" step="1000" value="0" />
+                  <strong id="grandTotalFooter">0 ₫</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <footer class="paper-footer">
+            <div class="footer-copy">
+              <p class="thanks">Thanks for business with us</p>
+              <p class="small-text">
+                *Terms: Quotation có hiệu lực 07 ngày kể từ ngày phát hành.
+              </p>
+            </div>
+            <div class="signature-block">
+              <strong>Havan Media & Communication</strong>
+              <span class="small-text">Account Manager</span>
+            </div>
+          </footer>
+
+          <div class="contact-band">
+            <div class="contact-line">
+              <span>Street Address: 32 Đường số 9, Phường Phước Long, TP. Hồ Chí Minh</span>
+              <span>Mobile: 0902 519 826</span>
+            </div>
+            <div class="contact-line">
+              <span>Email: havanmedia.vn@gmail.com</span>
+              <span>Tax Code: 0317228317</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="itemRowTemplate">
+      <article class="item-row">
+        <div class="item-index"></div>
+        <div class="item-description">
+          <input class="item-title" data-field="items.description" type="text" placeholder="Mô tả dịch vụ" />
+          <textarea class="item-detail" rows="2" placeholder="Mô tả chi tiết thêm (nếu có)"></textarea>
+        </div>
+        <input class="item-qty" data-field="items.qty" type="number" min="0" step="1" value="1" />
+        <input class="item-price" data-field="items.price" type="number" min="0" step="1000" value="0" />
+        <div class="item-amount-wrap">
+          <strong class="item-amount">0 ₫</strong>
+          <button class="delete-item-btn no-print" type="button">Xoá</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

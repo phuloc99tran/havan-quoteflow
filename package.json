@@ -1,0 +1,9 @@
+{
+  "name": "havan-quoteflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quotation webapp with local file-based backend for Havan",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
